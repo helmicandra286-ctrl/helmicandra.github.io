@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KURMA FINANCE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6f3;
+  color: #263b30;
+}
+
+header {
+  background: #173d32;
+  color: white;
+  padding: 22px;
+}
+
+header h1 {
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+
+header p {
+  color: #c4d9cd;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px;
+}
+
+.welcome {
+  margin-bottom: 22px;
+}
+
+.welcome h2 {
+  font-size: 22px;
+  margin-bottom: 7px;
+}
+
+.welcome p {
+  color: #718078;
+  font-size: 14px;
+}
+
+.balance {
+  background: #205440;
+  color: white;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 22px;
+}
+
+.balance p {
+  color: #c6dfd0;
+  font-size: 14px;
+}
+
+.balance h2 {
+  font-size: 30px;
+  margin-top: 12px;
+}
+
+.section-title {
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.menu-card {
+  background: white;
+  padding: 22px 15px;
+  border-radius: 13px;
+  border: 1px solid #e3eae4;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.menu-card:hover {
+  transform: translateY(-3px);
+  border-color: #52866a;
+}
+
+.menu-card .icon {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.menu-card h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.menu-card p {
+  color: #819087;
+  font-size: 12px;
+}
+
+.info {
+  background: white;
+  padding: 20px;
+  border-radius: 13px;
+  margin-top: 24px;
+}
+
+.info p {
+  color: #718078;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #819087;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  .menu {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .container {
+    padding: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌴 KURMA FINANCE</h1>
+  <p>Sistem Pembukuan Usaha Kurma</p>
+</header>
+
+<main class="container">
+
+  <div class="welcome">
+    <h2>Dashboard Keuangan</h2>
+    <p>Selamat datang di administrasi usaha kurma Anda.</p>
+  </div>
+
+  <div class="balance">
+    <p>Saldo Kas Usaha</p>
+    <h2 id="saldo">Rp0</h2>
+    <p style="margin-top:10px">
+      Data akan ditampilkan setelah pencatatan dimulai.
+    </p>
+  </div>
+
+  <h3 class="section-title">Menu Pembukuan</h3>
+
+  <div class="menu">
+
+    <div class="menu-card" onclick="bukaMenu('penjualan')">
+      <div class="icon">🛒</div>
+      <h3>Penjualan</h3>
+      <p>Catat penjualan kurma</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('pembelian')">
+      <div class="icon">📦</div>
+      <h3>Pembelian</h3>
+      <p>Catat pembelian dus</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('produksi')">
+      <div class="icon">🏭</div>
+      <h3>Pengemasan</h3>
+      <p>Catat hasil kotak</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('kas')">
+      <div class="icon">💰</div>
+      <h3>Kas Usaha</h3>
+      <p>Uang masuk dan keluar</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('utang')">
+      <div class="icon">🧾</div>
+      <h3>Utang</h3>
+      <p>Catat dan bayar utang</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('laporan')">
+      <div class="icon">📊</div>
+      <h3>Laporan</h3>
+      <p>Rekap keuangan usaha</p>
+    </div>
+
+  </div>
+<div id="kontenMenu"></div>
+<div class="card" id="formLogin">
+  <h2>Login KURMA FINANCE</h2>
+
+  <label>Email</label>
+  <input type="email" id="emailLogin" placeholder="Masukkan email">
+
+  <label>Password</label>
+  <input type="password" id="passwordLogin" placeholder="Masukkan password">
+
+  <button onclick="loginKurma()">Login</button>
+  <p id="pesanLogin"></p>
+</div>
+
+  <div class="info">
+    <h3>Informasi Usaha</h3>
+    <p>KURMA FINANCE membantu mengelola pembelian, stok, penjualan, pengeluaran, dan keuntungan usaha kurma.</p>
+  </div>
+
+</main>
+
+<footer>
+  KURMA FINANCE © 2026
+  <br>Administrasi Keuangan Usaha Kurma
+</footer>
+
+<script>
+window.bukaMenu = function(menu) {
+    const konten = document.getElementById("kontenMenu");
+
+    if (menu === "penjualan") {
+        konten.innerHTML = `
+            <div class="card">
+                <h2>Catat Penjualan Kurma</h2>
+
+                <label>Tanggal Penjualan</label>
+                <input type="date" id="tanggalJual">
+
+                <label>Nama Pembeli</label>
+                <input type="text" id="namaPembeli"
+                    placeholder="Masukkan nama pembeli">
+
+                <label>Jumlah Kotak</label>
+                <input type="number" id="jumlahKotak"
+                    placeholder="Jumlah kotak"
+                    oninput="hitungTotalPenjualan()">
+
+                <label>Harga Per Kotak (Rp)</label>
+                <input type="number" id="hargaKotak"
+                    value="20000"
+                    oninput="hitungTotalPenjualan()">
+
+                <h3>Total Penjualan</h3>
+                <h2 id="totalPenjualan">Rp0</h2>
+                <button type="button" onclick="simpanPenjualan()">
+  SIMPAN PENJUALAN
+</button>
+            </div>
+            `;
+
+    document.getElementById("tanggalJual").value =
+            new Date().toISOString().slice(0, 10);
+    } else {
+        konten.innerHTML = `
+            <div class="card">
+                <h2>${menu}</h2>
+                <p>Menu sedang dalam pembangunan.</p>
+            </div>
+        `;
+    }
+
+    konten.scrollIntoView({behavior: "smooth"});
+};
+
+window.hitungTotalPenjualan = function() {
+    const jumlah = Number(
+        document.getElementById("jumlahKotak").value
+    );
+
+    const harga = Number(
+        document.getElementById("hargaKotak").value
+    );
+
+    const total = jumlah * harga;
+
+    document.getElementById("totalPenjualan").innerText =
+        "Rp" + total.toLocaleString("id-ID");
+};
+
+</script>
+
+<script type="module">
+  import { supabase } from './supabase.js';
+
+  console.log('KURMA FINANCE: Koneksi Supabase berhasil dimuat');
+window.simpanPenjualan = async function() {
+  alert("Fungsi simpan penjualan sudah aktif!");
+};
+window.loginKurma = async function() {
+  const email = document.getElementById("emailLogin").value;
+  const password = document.getElementById("passwordLogin").value;
+  const pesan = document.getElementById("pesanLogin");
+
+  pesan.textContent = "Sedang masuk...";
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    pesan.textContent = "Login gagal: " + error.message;
+    return;
+  }
+
+  pesan.textContent = "Login berhasil! Selamat datang di KURMA FINANCE.";
+
+  document.getElementById("formLogin").style.display = "none";
+};
+window.simpanPenjualan = async function() {
+  const tanggal = document.getElementById("tanggalJual").value;
+  const pembeli = document.getElementById("namaPembeli").value;
+  const jumlah = Number(document.getElementById("jumlahKotak").value);
+  const harga = Number(document.getElementById("hargaKotak").value);
+  const total = jumlah * harga;
+
+  if (!tanggal || !jumlah || !harga) {
+    alert("Lengkapi tanggal, jumlah kotak, dan harga!");
+    return;
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    alert("Silakan login terlebih dahulu!");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("sales")
+    .insert({
+      user_id: user.id,
+      sale_date: tanggal,
+      buyer_name: pembeli,
+      quantity_boxes: jumlah,
+      price_per_box: harga,
+      
+    });
+
+  if (error) {
+    alert("Gagal menyimpan: " + error.message);
+    return;
+  }
+
+  alert("Penjualan berhasil disimpan!");
+};
+
+</script>
+
+</body>
+</html>

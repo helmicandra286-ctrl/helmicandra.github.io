@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KURMA FINANCE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6f3;
+  color: #263b30;
+}
+
+header {
+  background: #173d32;
+  color: white;
+  padding: 22px;
+}
+
+header h1 {
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+
+header p {
+  color: #c4d9cd;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px;
+}
+
+.welcome {
+  margin-bottom: 22px;
+}
+
+.welcome h2 {
+  font-size: 22px;
+  margin-bottom: 7px;
+}
+
+.welcome p {
+  color: #718078;
+  font-size: 14px;
+}
+
+.balance {
+  background: #205440;
+  color: white;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 22px;
+}
+
+.balance p {
+  color: #c6dfd0;
+  font-size: 14px;
+}
+
+.balance h2 {
+  font-size: 30px;
+  margin-top: 12px;
+}
+
+.section-title {
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.menu-card {
+  background: white;
+  padding: 22px 15px;
+  border-radius: 13px;
+  border: 1px solid #e3eae4;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.menu-card:hover {
+  transform: translateY(-3px);
+  border-color: #52866a;
+}
+
+.menu-card .icon {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.menu-card h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.menu-card p {
+  color: #819087;
+  font-size: 12px;
+}
+
+.info {
+  background: white;
+  padding: 20px;
+  border-radius: 13px;
+  margin-top: 24px;
+}
+
+.info p {
+  color: #718078;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #819087;
+  font-size: 12px;
+}
+
+
+.card { background:#fff; padding:20px; border-radius:13px; border:1px solid #e3eae4; margin:22px 0; }
+.card h2 { margin-bottom:15px; }
+label { display:block; margin:12px 0 6px; font-size:13px; font-weight:bold; }
+input, select, textarea { width:100%; padding:11px; border:1px solid #cfdad1; border-radius:8px; font:inherit; background:#fff; }
+button { background:#205440; color:#fff; border:0; padding:12px 18px; border-radius:8px; cursor:pointer; margin-top:14px; font-weight:bold; }
+button.secondary { background:#64766b; }
+button:disabled { opacity:.6; cursor:wait; }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; }
+.form-grid > div { min-width:0; }
+.table-wrap { overflow-x:auto; margin-top:15px; }
+table { width:100%; border-collapse:collapse; min-width:520px; }
+th,td { text-align:left; padding:10px; border-bottom:1px solid #e5ebe6; font-size:13px; }
+th { background:#f1f6f2; }
+.notice { padding:10px; background:#eef6ef; border-radius:8px; margin-top:12px; font-size:13px; }
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+.stat { background:#f1f6f2; padding:14px; border-radius:10px; }
+.stat small { color:#718078; display:block; }
+.stat strong { display:block; margin-top:7px; }
+@media(max-width:600px) { .form-grid,.stat-grid { grid-template-columns:1fr; } }
+
+@media(max-width:600px) {
+  .menu {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .container {
+    padding: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌴 KURMA FINANCE</h1>
+  <p>Sistem Pembukuan Usaha Kurma</p>
+</header>
+
+<main class="container">
+
+  <div class="welcome">
+    <h2>Dashboard Keuangan</h2>
+    <p>Selamat datang di administrasi usaha kurma Anda.</p>
+  </div>
+
+  <div class="balance">
+    <p>Saldo Kas Usaha</p>
+    <h2 id="saldo">Rp0</h2>
+    <p style="margin-top:10px">
+      Data akan ditampilkan setelah pencatatan dimulai.
+    </p>
+  </div>
+
+  <h3 class="section-title">Menu Pembukuan</h3>
+
+  <div class="menu">
+
+    <div class="menu-card" onclick="bukaMenu('penjualan')">
+      <div class="icon">🛒</div>
+      <h3>Penjualan</h3>
+      <p>Catat penjualan kurma</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('pembelian')">
+      <div class="icon">📦</div>
+      <h3>Pembelian</h3>
+      <p>Catat pembelian dus</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('produksi')">
+      <div class="icon">🏭</div>
+      <h3>Pengemasan</h3>
+      <p>Catat hasil kotak</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('kas')">
+      <div class="icon">💰</div>
+      <h3>Kas Usaha</h3>
+      <p>Uang masuk dan keluar</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('utang')">
+      <div class="icon">🧾</div>
+      <h3>Utang</h3>
+      <p>Catat dan bayar utang</p>
+    </div>
+
+    <div class="menu-card" onclick="bukaMenu('laporan')">
+      <div class="icon">📊</div>
+      <h3>Laporan</h3>
+      <p>Rekap keuangan usaha</p>
+    </div>
+
+  </div>
+<div id="kontenMenu"></div>
+<div class="card" id="formLogin">
+  <h2>Login KURMA FINANCE</h2>
+
+  <label>Email</label>
+  <input type="email" id="emailLogin" placeholder="Masukkan email">
+
+  <label>Password</label>
+  <input type="password" id="passwordLogin" placeholder="Masukkan password">
+
+  <button onclick="loginKurma()">Login</button>
+  <p id="pesanLogin"></p>
+</div>
+
+  <div class="info">
+    <h3>Informasi Usaha</h3>
+    <p>KURMA FINANCE membantu mengelola pembelian, stok, penjualan, pengeluaran, dan keuntungan usaha kurma.</p>
+  </div>
+
+</main>
+
+<footer>
+  KURMA FINANCE © 2026
+  <br>Administrasi Keuangan Usaha Kurma
+</footer>
+
+<script>
+window.bukaMenu = function(menu) {
+    const konten = document.getElementById("kontenMenu");
+
+    if (menu === "penjualan") {
+        konten.innerHTML = `
+            <div class="card">
+                <h2>Catat Penjualan Kurma</h2>
+
+                <label>Tanggal Penjualan</label>
+                <input type="date" id="tanggalJual">
+
+                <label>Nama Pembeli</label>
+                <input type="text" id="namaPembeli"
+                    placeholder="Masukkan nama pembeli">
+
+                <label>Jumlah Kotak</label>
+                <input type="number" id="jumlahKotak"
+                    placeholder="Jumlah kotak"
+                    oninput="hitungTotalPenjualan()">
+
+                <label>Harga Per Kotak (Rp)</label>
+                <input type="number" id="hargaKotak"
+                    value="20000"
+                    oninput="hitungTotalPenjualan()">
+
+                <h3>Total Penjualan</h3>
+                <h2 id="totalPenjualan">Rp0</h2>
+                <button type="button" onclick="simpanPenjualan()">
+  SIMPAN PENJUALAN
+</button>
+            </div>
+            `;
+
+    document.getElementById("tanggalJual").value =
+            new Date().toISOString().slice(0, 10);
+    } else if (menu === "pembelian") {
+        konten.innerHTML = `<div class="card"><h2>📦 Catat Pembelian Dus / Bahan</h2>
+          <div class="form-grid"><div><label>Tanggal</label><input type="date" id="tglBeli"></div>
+          <div><label>Nama pemasok</label><input id="pemasok" placeholder="Nama pemasok"></div>
+          <div><label>Jumlah dus / bahan</label><input type="number" min="1" id="jumlahBeli" oninput="hitungBeli()"></div>
+          <div><label>Harga satuan (Rp)</label><input type="number" min="0" id="hargaBeli" oninput="hitungBeli()"></div>
+          <label>Catatan</label><input id="catatanBeli" placeholder="Opsional">
+          <h3 style="margin-top:14px">Total: <span id="totalBeli">Rp0</span></h3>
+          <button onclick="simpanPembelian()">SIMPAN PEMBELIAN</button><div id="pesanBeli"></div></div>`;
+        setTanggalHariIni('tglBeli');
+        ['jumlahBeli','hargaBeli'].forEach(id=>document.getElementById(id).addEventListener('input',hitungBeli));
+    } else if (menu === "produksi") {
+        konten.innerHTML = `<div class="card"><h2>🏭 Catat Pengemasan Kurma</h2>
+          <div class="form-grid"><div><label>Tanggal</label><input type="date" id="tglProduksi"></div>
+          <div><label>Jumlah kotak jadi</label><input type="number" min="1" id="jumlahProduksi" oninput="hitungProduksi()"></div>
+          <div><label>Biaya per kotak (Rp)</label><input type="number" min="0" id="biayaProduksi" oninput="hitungProduksi()"></div>
+          <div><label>Catatan</label><input id="catatanProduksi" placeholder="Misalnya ukuran / jenis kurma"></div></div>
+          <h3 style="margin-top:14px">Total biaya: <span id="totalProduksi">Rp0</span></h3>
+          <button onclick="simpanProduksi()">SIMPAN PENGEMASAN</button><div id="pesanProduksi"></div></div>`;
+        setTanggalHariIni('tglProduksi');
+        ['jumlahProduksi','biayaProduksi'].forEach(id=>document.getElementById(id).addEventListener('input',hitungProduksi));
+    } else if (menu === "kas") {
+        konten.innerHTML = `<div class="card"><h2>💰 Kas Usaha</h2>
+          <div class="form-grid"><div><label>Tanggal</label><input type="date" id="tglKas"></div>
+          <div><label>Jenis transaksi</label><select id="jenisKas"><option value="masuk">Uang masuk</option><option value="keluar">Uang keluar</option></select></div>
+          <div><label>Kategori</label><input id="kategoriKas" placeholder="Contoh: bensin, makan, modal"></div>
+          <div><label>Jumlah (Rp)</label><input type="number" min="1" id="jumlahKas"></div></div>
+          <label>Keterangan</label><input id="ketKas" placeholder="Keterangan transaksi">
+          <button onclick="simpanKas()">SIMPAN TRANSAKSI KAS</button><div id="pesanKas"></div></div>`;
+        setTanggalHariIni('tglKas');
+    } else if (menu === "utang") {
+        konten.innerHTML = `<div class="card"><h2>🧾 Catat Utang / Piutang</h2>
+          <div class="form-grid"><div><label>Tanggal</label><input type="date" id="tglUtang"></div>
+          <div><label>Jenis</label><select id="jenisUtang"><option value="utang">Utang (kita berutang)</option><option value="piutang">Piutang (orang berutang kepada kita)</option></select></div>
+          <div><label>Nama orang / pihak</label><input id="pihakUtang"></div>
+          <div><label>Jumlah (Rp)</label><input type="number" min="1" id="jumlahUtang"></div></div>
+          <label>Catatan</label><input id="catatanUtang">
+          <button onclick="simpanUtang()">SIMPAN CATATAN</button><div id="pesanUtang"></div>
+          <hr style="margin:20px 0;border:0;border-top:1px solid #e5ebe6"><h3>Pembayaran utang/piutang</h3>
+          <label>ID catatan</label><input type="number" id="idBayar" placeholder="ID dari daftar di bawah">
+          <label>Jumlah dibayar / diterima (Rp)</label><input type="number" min="1" id="jumlahBayar">
+          <button class="secondary" onclick="bayarUtang()">SIMPAN PEMBAYARAN</button></div>`;
+        setTanggalHariIni('tglUtang');
+    } else if (menu === "laporan") {
+        konten.innerHTML = `<div class="card"><h2>📊 Laporan Usaha</h2><p>Ringkasan berdasarkan catatan yang tersimpan di database.</p><button onclick="muatLaporan()">PERBARUI LAPORAN</button><div id="isiLaporan" class="notice">Tekan Perbarui Laporan untuk mengambil data.</div></div>`;
+        muatLaporan();
+    }
+
+    konten.scrollIntoView({behavior: "smooth"});
+};
+
+window.hitungTotalPenjualan = function() {
+    const jumlah = Number(
+        document.getElementById("jumlahKotak").value
+    );
+
+    const harga = Number(
+        document.getElementById("hargaKotak").value
+    );
+
+    const total = jumlah * harga;
+
+    document.getElementById("totalPenjualan").innerText =
+        "Rp" + total.toLocaleString("id-ID");
+};
+
+</script>
+
+<script type="module">
+  import { supabase } from './supabase.js';
+
+  console.log('KURMA FINANCE: Koneksi Supabase berhasil dimuat');
+window.loginKurma = async function() {
+  const email = document.getElementById("emailLogin").value;
+  const password = document.getElementById("passwordLogin").value;
+  const pesan = document.getElementById("pesanLogin");
+
+  pesan.textContent = "Sedang masuk...";
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    pesan.textContent = "Login gagal: " + error.message;
+    return;
+  }
+
+  pesan.textContent = "Login berhasil! Selamat datang di KURMA FINANCE.";
+
+  document.getElementById("formLogin").style.display = "none";
+};
+
+const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+function setTanggalHariIni(id) { const el=document.getElementById(id); if(el) el.value=new Date().toISOString().slice(0,10); }
+function angka(id) { return Number(document.getElementById(id)?.value || 0); }
+function pesan(id, text) { const el=document.getElementById(id); if(el) el.textContent=text; }
+async function userAktif() { const {data:{user},error}=await supabase.auth.getUser(); if(error) throw error; if(!user) throw new Error('Silakan login terlebih dahulu.'); return user; }
+async function simpanKeTabel(tabel, data, targetPesan) {
+  try { const user=await userAktif(); const {error}=await supabase.from(tabel).insert({...data,user_id:user.id});
+    if(error) throw error; pesan(targetPesan,'Berhasil disimpan.'); alert('Data berhasil disimpan!'); return true;
+  } catch(e) { pesan(targetPesan,'Gagal: '+e.message); alert('Gagal menyimpan: '+e.message); return false; }
+}
+window.hitungBeli = function() {
+  const jumlah = angka('jumlahBeli');
+  const harga = angka('hargaBeli');
+  const total = jumlah * harga;
+
+  document.getElementById('totalBeli').textContent = rupiah(total);
+};
+window.hitungProduksi = function() {
+  const jumlah = angka('jumlahProduksi');
+  const biaya = angka('biayaProduksi');
+  const total = jumlah * biaya;
+
+  document.getElementById('totalProduksi').textContent = rupiah(total);
+};
+window.simpanPembelian = async () => {
+  const qty = angka('jumlahBeli');
+  const price = angka('hargaBeli');
+  const tanggal = document.getElementById('tglBeli').value;
+
+  if (!tanggal || qty <= 0 || price <= 0) {
+    alert('Isi tanggal, jumlah, dan harga dengan benar.');
+    return;
+  }
+
+  await simpanKeTabel('purchases', {
+    purchase_date: tanggal,
+    supplier_name: document.getElementById('pemasok').value,
+    quantity_dus: qty,
+    price_per_dus: price,
+    notes: document.getElementById('catatanBeli').value
+  }, 'pesanBeli');
+};
+window.simpanProduksi=async()=>{const qty=angka('jumlahProduksi'),cost=angka('biayaProduksi'); if(!document.getElementById('tglProduksi').value||qty<=0||cost<0){alert('Isi tanggal, jumlah kotak, dan biaya dengan benar.');return;} await simpanKeTabel('packaging',{packaging_date:document.getElementById('tglProduksi').value,quantity_boxes:qty,cost_per_box:cost,total_cost:qty*cost,notes:document.getElementById('catatanProduksi').value},'pesanProduksi');};
+window.simpanKas=async()=>{const amount=angka('jumlahKas'); if(!document.getElementById('tglKas').value||amount<=0){alert('Isi tanggal dan jumlah kas.');return;} await simpanKeTabel('cash_transactions',{transaction_date:document.getElementById('tglKas').value,transaction_type:document.getElementById('jenisKas').value,category:document.getElementById('kategoriKas').value,description:document.getElementById('ketKas').value,amount},'pesanKas');};
+window.simpanUtang=async()=>{const amount=angka('jumlahUtang'); if(!document.getElementById('tglUtang').value||!document.getElementById('pihakUtang').value.trim()||amount<=0){alert('Isi tanggal, nama pihak, dan jumlah.');return;} await simpanKeTabel('debts',{debt_date:document.getElementById('tglUtang').value,debt_type:document.getElementById('jenisUtang').value,party_name:document.getElementById('pihakUtang').value,amount,paid_amount:0,notes:document.getElementById('catatanUtang').value},'pesanUtang');};
+window.bayarUtang=async()=>{const id=angka('idBayar'),amount=angka('jumlahBayar'); if(!id||amount<=0){alert('Masukkan ID catatan dan jumlah pembayaran.');return;} try{const user=await userAktif();const {data:debt,error}=await supabase.from('debts').select('id,amount,paid_amount').eq('id',id).eq('user_id',user.id).single();if(error)throw error;const paid=Number(debt.paid_amount||0)+amount;if(paid>Number(debt.amount))throw new Error('Pembayaran melebihi sisa kewajiban.');const {error:updateError}=await supabase.from('debts').update({paid_amount:paid}).eq('id',id).eq('user_id',user.id);if(updateError)throw updateError;alert('Pembayaran berhasil dicatat.');}catch(e){alert('Gagal mencatat pembayaran: '+e.message);}};
+window.muatLaporan=async()=>{const box=document.getElementById('isiLaporan');if(!box)return;box.textContent='Memuat laporan...';try{const user=await userAktif();const tables=['sales','purchases','packaging','cash_transactions','debts'];const results=await Promise.all(tables.map(t=>supabase.from(t).select('*').eq('user_id',user.id)));for(let i=0;i<results.length;i++){if(results[i].error)throw new Error('Tabel '+tables[i]+': '+results[i].error.message);}const [sales,purchases,packaging,cash,debts]=results.map(r=>r.data||[]);const totalJual=sales.reduce((a,r)=>a+Number(r.quantity_boxes||0)*Number(r.price_per_box||0),0);const totalBeli=purchases.reduce((a,r)=>a+Number(r.total_amount||0),0);const totalProduksi=packaging.reduce((a,r)=>a+Number(r.total_cost||0),0);const masuk=cash.filter(r=>r.transaction_type==='masuk').reduce((a,r)=>a+Number(r.amount||0),0);const keluar=cash.filter(r=>r.transaction_type==='keluar').reduce((a,r)=>a+Number(r.amount||0),0);const utang=debts.filter(r=>r.debt_type==='utang').reduce((a,r)=>a+Number(r.amount||0)-Number(r.paid_amount||0),0);const piutang=debts.filter(r=>r.debt_type==='piutang').reduce((a,r)=>a+Number(r.amount||0)-Number(r.paid_amount||0),0);box.innerHTML=`<div class="stat-grid"><div class="stat"><small>Total penjualan</small><strong>${rupiah(totalJual)}</strong></div><div class="stat"><small>Total pembelian</small><strong>${rupiah(totalBeli)}</strong></div><div class="stat"><small>Biaya pengemasan</small><strong>${rupiah(totalProduksi)}</strong></div><div class="stat"><small>Kas masuk manual</small><strong>${rupiah(masuk)}</strong></div><div class="stat"><small>Kas keluar manual</small><strong>${rupiah(keluar)}</strong></div><div class="stat"><small>Utang tersisa</small><strong>${rupiah(utang)}</strong></div><div class="stat"><small>Piutang tersisa</small><strong>${rupiah(piutang)}</strong></div></div><p class="notice">Perkiraan laba kotor sederhana (penjualan dikurangi pembelian dan pengemasan): <b>${rupiah(totalJual-totalBeli-totalProduksi)}</b>. Kas masuk/keluar manual dan pembayaran utang belum digabung agar tidak terjadi hitung ganda.</p>`;
+ }catch(e){box.textContent='Laporan belum dapat dimuat: '+e.message+' Pastikan tabel database sudah dibuat.';}};
+window.simpanPenjualan = async function() {
+  const tanggal = document.getElementById("tanggalJual").value;
+  const pembeli = document.getElementById("namaPembeli").value;
+  const jumlah = Number(document.getElementById("jumlahKotak").value);
+  const harga = Number(document.getElementById("hargaKotak").value);
+  const total = jumlah * harga;
+
+  if (!tanggal || !jumlah || !harga) {
+    alert("Lengkapi tanggal, jumlah kotak, dan harga!");
+    return;
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    alert("Silakan login terlebih dahulu!");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("sales")
+    .insert({
+      user_id: user.id,
+      sale_date: tanggal,
+      buyer_name: pembeli,
+      quantity_boxes: jumlah,
+      price_per_box: harga,
+      
+    });
+
+  if (error) {
+    alert("Gagal menyimpan: " + error.message);
+    return;
+  }
+
+  alert("Penjualan berhasil disimpan!");
+};
+
+</script>
+
+</body>
+</html>
