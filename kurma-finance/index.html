@@ -497,6 +497,46 @@ window.hapusData = async function(tabel, id) {
   }
 };
 
+// =====================================
+// SIMPAN PENJUALAN
+// =====================================
+window.simpanPenjualan = async function() {
+  const tanggal = document.getElementById('tanggalJual').value;
+  const pembeli = document.getElementById('namaPembeli').value;
+  const jumlah = Number(document.getElementById('jumlahKotak').value);
+  const harga = Number(document.getElementById('hargaKotak').value);
+
+  if (!tanggal || jumlah <= 0 || harga <= 0) {
+    alert('Lengkapi tanggal, jumlah kotak, dan harga!');
+    return;
+  }
+
+  try {
+    const user = await userAktif();
+
+    const { error } = await supabase.from('sales').insert({
+      user_id: user.id,
+      sale_date: tanggal,
+      buyer_name: pembeli,
+      quantity_boxes: jumlah,
+      price_per_box: harga
+    });
+
+    if (error) throw error;
+
+    alert('Penjualan berhasil disimpan!');
+    document.getElementById('jumlahKotak').value = '';
+    hitungTotalPenjualan();
+
+  } catch (e) {
+    alert('Gagal menyimpan penjualan: ' + e.message);
+  }
+};
+
+
+// =====================================
+// LAPORAN DAN TOMBOL HAPUS
+// =====================================
 window.muatLaporan = async function() {
   const box = document.getElementById('isiLaporan');
   if (!box) return;
@@ -504,7 +544,8 @@ window.muatLaporan = async function() {
   box.textContent = 'Memuat laporan...';
 
   try {
-    const akunLaporan = await userAktif();
+    const user = await userAktif();
+
     const tabel = [
       'sales',
       'purchases',
@@ -515,49 +556,187 @@ window.muatLaporan = async function() {
 
     const hasil = await Promise.all(
       tabel.map(t =>
-        supabase.from(t).select('*').eq('user_id', akunLaporan.id)
+        supabase.from(t)
+          .select('*')
+          .eq('user_id', user.id)
       )
     );
 
+    for (let i = 0; i < hasil.length; i++) {
+      if (hasil[i].error) {
+        throw new Error(
+          tabel[i] + ': ' + hasil[i].error.message
+        );
+      }
+    }
 
-  const tanggal = document.getElementById("tanggalJual").value;
-  const pembeli = document.getElementById("namaPembeli").value;
-  const jumlah = Number(document.getElementById("jumlahKotak").value);
-  const harga = Number(document.getElementById("hargaKotak").value);
-  const total = jumlah * harga;
+    const [
+      sales,
+      purchases,
+      packaging,
+      cash,
+      debts
+    ] = hasil.map(r => r.data || []);
 
-  if (!tanggal || !jumlah || !harga) {
-    alert("Lengkapi tanggal, jumlah kotak, dan harga!");
-    return;
+    const rupiah = n =>
+      'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+    const totalJual = sales.reduce(
+      (a, r) => a + Number(r.quantity_boxes || 0) *
+      Number(r.price_per_box || 0), 0
+    );
+
+    const totalBeli = purchases.reduce(
+      (a, r) => a + Number(r.quantity_dus || 0) *
+      Number(r.price_per_dus || 0), 0
+    );
+
+    const totalProduksi = packaging.reduce(
+      (a, r) => a + Number(r.total_cost || 0), 0
+    );
+
+    const masuk = cash.filter(
+      r => r.direction === 'in'
+    ).reduce((a, r) => a + Number(r.amount || 0), 0);
+
+    const keluar = cash.filter(
+      r => r.direction === 'out'
+    ).reduce((a, r) => a + Number(r.amount || 0), 0);
+
+    const sisaUtang = debts.reduce(
+      (a, r) => a + (
+        r.debt_type === 'utang'
+          ? 1 : -1
+      ) * (
+        Number(r.amount || 0) -
+        Number(r.paid_amount || 0)
+      ), 0
+    );
+
+    function buatTabel(judul, namaTabel, data, tanggal, detail, nilai) {
+      let baris = data.map(r => `
+        <tr>
+          <td>${escapeHTML(r[tanggal])}</td>
+          <td>${detail(r)}</td>
+          <td>${rupiah(nilai(r))}</td>
+          <td>
+            <button class="secondary"
+              onclick="hapusData('${namaTabel}', ${Number(r.id)})">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        <h3 style="margin-top:24px">${judul}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Jumlah</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${baris || '<tr><td colspan="4">Belum ada data</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    box.innerHTML = `
+      <div class="stat-grid">
+        <div class="stat">
+          <small>Total penjualan</small>
+          <strong>${rupiah(totalJual)}</strong>
+        </div>
+        <div class="stat">
+          <small>Total pembelian</small>
+          <strong>${rupiah(totalBeli)}</strong>
+        </div>
+        <div class="stat">
+          <small>Biaya pengemasan</small>
+          <strong>${rupiah(totalProduksi)}</strong>
+        </div>
+        <div class="stat">
+          <small>Kas masuk</small>
+          <strong>${rupiah(masuk)}</strong>
+        </div>
+        <div class="stat">
+          <small>Kas keluar</small>
+          <strong>${rupiah(keluar)}</strong>
+        </div>
+        <div class="stat">
+          <small>Saldo utang bersih</small>
+          <strong>${rupiah(sisaUtang)}</strong>
+        </div>
+      </div>
+
+      <p class="notice">
+        Perkiraan laba sederhana:
+        <b>${rupiah(totalJual - totalBeli - totalProduksi)}</b>
+      </p>
+
+      ${buatTabel(
+        'Daftar Penjualan',
+        'sales',
+        sales,
+        'sale_date',
+        r => escapeHTML(r.buyer_name || '-'),
+        r => Number(r.quantity_boxes || 0) * Number(r.price_per_box || 0)
+      )}
+
+      ${buatTabel(
+        'Daftar Pembelian',
+        'purchases',
+        purchases,
+        'purchase_date',
+        r => escapeHTML(r.supplier_name || '-'),
+        r => Number(r.quantity_dus || 0) * Number(r.price_per_dus || 0)
+      )}
+
+      ${buatTabel(
+        'Daftar Pengemasan',
+        'packaging',
+        packaging,
+        'packaging_date',
+        r => escapeHTML(r.notes || 'Pengemasan'),
+        r => Number(r.total_cost || 0)
+      )}
+
+      ${buatTabel(
+        'Daftar Kas',
+        'cash_transactions',
+        cash,
+        'transaction_date',
+        r => escapeHTML(r.category || '-') +
+          ' (' + (r.direction === 'in' ? 'Masuk' : 'Keluar') + ')',
+        r => Number(r.amount || 0)
+      )}
+
+      ${buatTabel(
+        'Daftar Utang dan Piutang',
+        'debts',
+        debts,
+        'debt_date',
+        r => escapeHTML(r.party_name || '-') +
+          ' (' + escapeHTML(r.debt_type || '-') + ')',
+        r => Math.max(
+          0,
+          Number(r.amount || 0) -
+          Number(r.paid_amount || 0)
+        )
+      )}
+    `;
+
+  } catch (e) {
+    box.textContent = 'Gagal memuat laporan: ' + e.message;
   }
-
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    alert("Silakan login terlebih dahulu!");
-    return;
-  }
-
-  const { error } = await supabase
-    .from("sales")
-    .insert({
-      user_id: user.id,
-      sale_date: tanggal,
-      buyer_name: pembeli,
-      quantity_boxes: jumlah,
-      price_per_box: harga,
-      
-    });
-
-  if (error) {
-    alert("Gagal menyimpan: " + error.message);
-    return;
-  }
-
-  alert("Penjualan berhasil disimpan!");
 };
-
-</script>
 
 </body>
 </html>
