@@ -428,7 +428,26 @@ window.simpanPembelian = async () => {
   }, 'pesanBeli');
 };
 window.simpanProduksi=async()=>{const qty=angka('jumlahProduksi'),cost=angka('biayaProduksi'); if(!document.getElementById('tglProduksi').value||qty<=0||cost<0){alert('Isi tanggal, jumlah kotak, dan biaya dengan benar.');return;} await simpanKeTabel('packaging',{packaging_date:document.getElementById('tglProduksi').value,quantity_boxes:qty,cost_per_box:cost,total_cost:qty*cost,notes:document.getElementById('catatanProduksi').value},'pesanProduksi');};
-window.simpanKas=async()=>{const amount=angka('jumlahKas'); if(!document.getElementById('tglKas').value||amount<=0){alert('Isi tanggal dan jumlah kas.');return;} await simpanKeTabel('cash_transactions',{transaction_date:document.getElementById('tglKas').value,transaction_type:document.getElementById('jenisKas').value,category:document.getElementById('kategoriKas').value,description:document.getElementById('ketKas').value,amount},'pesanKas');};
+window.simpanKas = async () => {
+  const amount = angka('jumlahKas');
+  const tanggal = document.getElementById('tglKas').value;
+  const jenis = document.getElementById('jenisKas').value;
+
+  if (!tanggal || amount <= 0) {
+    alert('Isi tanggal dan jumlah kas dengan benar.');
+    return;
+  }
+
+  const direction = jenis === 'masuk' ? 'in' : 'out';
+
+  await simpanKeTabel('cash_transactions', {
+    transaction_date: tanggal,
+    direction: direction,
+    category: document.getElementById('kategoriKas').value,
+    description: document.getElementById('ketKas').value,
+    amount: amount
+  }, 'pesanKas');
+};
 window.simpanUtang=async()=>{const amount=angka('jumlahUtang'); if(!document.getElementById('tglUtang').value||!document.getElementById('pihakUtang').value.trim()||amount<=0){alert('Isi tanggal, nama pihak, dan jumlah.');return;} await simpanKeTabel('debts',{debt_date:document.getElementById('tglUtang').value,debt_type:document.getElementById('jenisUtang').value,party_name:document.getElementById('pihakUtang').value,amount,paid_amount:0,notes:document.getElementById('catatanUtang').value},'pesanUtang');};
 window.bayarUtang=async()=>{const id=angka('idBayar'),amount=angka('jumlahBayar'); if(!id||amount<=0){alert('Masukkan ID catatan dan jumlah pembayaran.');return;} try{const user=await userAktif();const {data:debt,error}=await supabase.from('debts').select('id,amount,paid_amount').eq('id',id).eq('user_id',user.id).single();if(error)throw error;const paid=Number(debt.paid_amount||0)+amount;if(paid>Number(debt.amount))throw new Error('Pembayaran melebihi sisa kewajiban.');const {error:updateError}=await supabase.from('debts').update({paid_amount:paid}).eq('id',id).eq('user_id',user.id);if(updateError)throw updateError;alert('Pembayaran berhasil dicatat.');}catch(e){alert('Gagal mencatat pembayaran: '+e.message);}};
 window.muatLaporan=async()=>{const box=document.getElementById('isiLaporan');if(!box)return;box.textContent='Memuat laporan...';try{const user=await userAktif();const tables=['sales','purchases','packaging','cash_transactions','debts'];const results=await Promise.all(tables.map(t=>supabase.from(t).select('*').eq('user_id',user.id)));for(let i=0;i<results.length;i++){if(results[i].error)throw new Error('Tabel '+tables[i]+': '+results[i].error.message);}const [sales,purchases,packaging,cash,debts]=results.map(r=>r.data||[]);const totalJual=sales.reduce((a,r)=>a+Number(r.quantity_boxes||0)*Number(r.price_per_box||0),0);const totalBeli=purchases.reduce((a,r)=>a+Number(r.total_amount||0),0);const totalProduksi=packaging.reduce((a,r)=>a+Number(r.total_cost||0),0);const masuk=cash.filter(r=>r.transaction_type==='masuk').reduce((a,r)=>a+Number(r.amount||0),0);const keluar=cash.filter(r=>r.transaction_type==='keluar').reduce((a,r)=>a+Number(r.amount||0),0);const utang=debts.filter(r=>r.debt_type==='utang').reduce((a,r)=>a+Number(r.amount||0)-Number(r.paid_amount||0),0);const piutang=debts.filter(r=>r.debt_type==='piutang').reduce((a,r)=>a+Number(r.amount||0)-Number(r.paid_amount||0),0);box.innerHTML=`<div class="stat-grid"><div class="stat"><small>Total penjualan</small><strong>${rupiah(totalJual)}</strong></div><div class="stat"><small>Total pembelian</small><strong>${rupiah(totalBeli)}</strong></div><div class="stat"><small>Biaya pengemasan</small><strong>${rupiah(totalProduksi)}</strong></div><div class="stat"><small>Kas masuk manual</small><strong>${rupiah(masuk)}</strong></div><div class="stat"><small>Kas keluar manual</small><strong>${rupiah(keluar)}</strong></div><div class="stat"><small>Utang tersisa</small><strong>${rupiah(utang)}</strong></div><div class="stat"><small>Piutang tersisa</small><strong>${rupiah(piutang)}</strong></div></div><p class="notice">Perkiraan laba kotor sederhana (penjualan dikurangi pembelian dan pengemasan): <b>${rupiah(totalJual-totalBeli-totalProduksi)}</b>. Kas masuk/keluar manual dan pembayaran utang belum digabung agar tidak terjadi hitung ganda.</p>`;
