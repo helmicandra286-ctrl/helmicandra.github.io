@@ -504,8 +504,7 @@ window.muatLaporan = async function() {
   box.textContent = 'Memuat laporan...';
 
   try {
-    const user = await userAktif();
-
+    const akunLaporan = await userAktif();
     const tabel = [
       'sales',
       'purchases',
@@ -516,7 +515,7 @@ window.muatLaporan = async function() {
 
     const hasil = await Promise.all(
       tabel.map(t =>
-        supabase.from(t).select('*').eq('user_id', user.id)
+        supabase.from(t).select('*').eq('user_id', akunLaporan.id)
       )
     );
 
